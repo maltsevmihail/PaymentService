@@ -1,8 +1,14 @@
-﻿namespace PaymentService.DataAccess
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace PaymentService.DataAccess
 {
     public class Payment
     {
-        public int Id { get; set; }
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public long Id { get; set; }
+        public long orderId { get; set; }
         public bool status { get; set; }
         public DateTime dateCreate { get; set; }
         public decimal price { get; set; }

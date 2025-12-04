@@ -15,9 +15,10 @@ namespace PaymentService.WebApi
         }
 
         [HttpPost("create")]
-        public Task<ActionResult> CreatePayment([FromBody] Payment p)
+        public async Task CreatePayment([FromBody] CreatePaymentRequest request)
         {
-            return null;
+            mediator.Send(new CreatePaymentCommand(request.orderId, request.price));
+            return;
         }
 
         [HttpPut("updateStatus/{paymentId:long}/{statusId:bool}")]
@@ -27,4 +28,11 @@ namespace PaymentService.WebApi
         }
 
     }
+
+    public class CreatePaymentRequest 
+    {
+        public long orderId {  get; set; }
+        public decimal price { get; set; }
+    }
+
 }
