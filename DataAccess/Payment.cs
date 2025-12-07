@@ -12,5 +12,12 @@ namespace PaymentService.DataAccess
         public bool status { get; set; }
         public DateTime dateCreate { get; set; }
         public decimal price { get; set; }
+
+        public void Deconstruct (out decimal price, out bool status, out DateTime date)
+        {
+            price = this.price;
+            date = this.dateCreate;
+            status = this.status;
+        }
     }
 }

@@ -1,6 +1,8 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using PaymentService.DataAccess;
+using Pomelo.EntityFrameworkCore.MySql.Storage.Internal;
+using System.Text.Json;
 
 namespace PaymentService.WebApi
 {
@@ -9,27 +11,32 @@ namespace PaymentService.WebApi
     public class PaymentsController(IMediator mediator) : ControllerBase
     {
         [HttpGet("{paymentId:long}")]
-        public Task<ActionResult> GetPaymentInfo(long paymentId)
+        public async Task<ActionResult<string>> GetPaymentInfo(long paymentId)
         {
-            return null;
+            var res = await mediator.Send(new PaymentQueryById(paymentId));
+            if (res is string) return BadRequest(res);
+            (decimal price, bool status, DateTime dateCreate) = (Payment)res;
+
+            return JsonSerializer.Serialize(new { price, status, dateCreate }, new JsonSerializerOptions { WriteIndented = true });
         }
 
         [HttpPost("create")]
-        public async Task CreatePayment([FromBody] CreatePaymentRequest request)
+        public async Task CreatePayment([FromBody] CreatePaymentRequestDTO request)
         {
-            mediator.Send(new CreatePaymentCommand(request.orderId, request.price));
-            return;
+            await mediator.Send(new CreatePaymentCommand(request.orderId, request.price));
         }
 
         [HttpPut("updateStatus/{paymentId:long}/{statusId:bool}")]
-        public Task<ActionResult> UpdatePaymentStatus(long paymentId, bool statusId)
+        public async Task<ActionResult<string>> UpdatePaymentStatus(long paymentId, bool statusId)
         {
-            return null;
+            var res = await mediator.Send(new UpdatePaymentById(paymentId, statusId));
+            if (res == "Ok") return Ok("Payment successfully updated");
+            return BadRequest(res);
         }
 
     }
 
-    public class CreatePaymentRequest 
+    public class CreatePaymentRequestDTO
     {
         public long orderId {  get; set; }
         public decimal price { get; set; }
