@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using OrderService.WebApi;
 using PaymentService.DataAccess;
 using PaymentService.WebApi;
 using Pomelo.EntityFrameworkCore.MySql.Internal;
@@ -17,6 +18,7 @@ namespace PaymentService
             builder.Services.AddDbContext<PaymentDbContext>(options => options.UseMySql(connectionString, new MySqlServerVersion(MySqlServerVersion.AutoDetect(connectionString)), 
                                                                                         mysqlOption => mysqlOption.EnableRetryOnFailure()));
             builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
+            builder.Services.AddSingleton<ProducerService>();
 
             var app = builder.Build();
 

@@ -17,7 +17,7 @@ namespace PaymentService.WebApi
             if (res is string) return BadRequest(res);
             (decimal price, bool status, DateTime dateCreate) = (Payment)res;
 
-            return JsonSerializer.Serialize(new { price, status, dateCreate }, new JsonSerializerOptions { WriteIndented = true });
+            return Ok(new { price, status, dateCreate });// JsonSerializer.Serialize(new { price, status, dateCreate }, new JsonSerializerOptions { WriteIndented = true });
         }
 
         [HttpPost("create")]

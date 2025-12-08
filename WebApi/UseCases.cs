@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+using OrderService.WebApi;
 using PaymentService.DataAccess;
 using System.Reflection.Metadata;
 
@@ -35,7 +36,7 @@ namespace PaymentService.WebApi
         }
     }
     public sealed record class UpdatePaymentById(long paymentId, bool status) : IRequest<string>;
-    public class UpdatePaymentByIdHandler(PaymentDbContext _dbContext) : IRequestHandler<UpdatePaymentById, string>
+    public class UpdatePaymentByIdHandler(PaymentDbContext _dbContext, ProducerService _proucer) : IRequestHandler<UpdatePaymentById, string>
     {
         public async Task<string> Handle(UpdatePaymentById request, CancellationToken ct)
         {
@@ -43,6 +44,7 @@ namespace PaymentService.WebApi
             if (res == null) return $"Payment with Id:{request.paymentId} not found!";
             res.status = request.status;
             await _dbContext.SaveChangesAsync(ct);
+            await _proucer.ProduceAsync("Your order has been paid", ct);
             return "Ok";
         }
     }
